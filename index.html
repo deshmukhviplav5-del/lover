@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>iloveu</title>
+  <style>
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: #050004;
+      font-family: monospace;
+      touch-action: manipulation;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    #entryGate {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #050004;
+      color: #ffb6c1;
+      text-align: center;
+      padding: 24px;
+      cursor: pointer;
+    }
+    #entryGate h1 {
+      color: #ff4da6;
+      font-size: clamp(22px, 5vw, 32px);
+      margin-bottom: 12px;
+      text-shadow: 0 0 16px rgba(255, 20, 147, 0.7);
+    }
+    #entryGate p {
+      font-size: clamp(14px, 2.8vw, 17px);
+      margin-bottom: 24px;
+      color: #ff99d6;
+    }
+    #enterBtn {
+      padding: 14px 32px;
+      border-radius: 10px;
+      border: 2px solid #ff1493;
+      background: #ff1493;
+      color: #fff;
+      font-family: monospace;
+      font-size: clamp(16px, 3vw, 19px);
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 0 20px rgba(255, 20, 147, 0.65);
+    }
+    #enterBtn:hover {
+      background: #ff4da6;
+      transform: scale(1.05);
+    }
+
+    #closeBtn {
+      position: fixed;
+      top: clamp(12px, 2.5vh, 22px);
+      right: clamp(12px, 2.5vw, 22px);
+      z-index: 20;
+      width: clamp(40px, 6vw, 48px);
+      height: clamp(40px, 6vw, 48px);
+      border-radius: 50%;
+      border: 1.5px solid #e70981;
+      background: rgba(20, 0, 14, 0.85);
+      color: #ff99d6;
+      font-size: clamp(22px, 3vw, 26px);
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(255, 20, 147, 0.5);
+      transition: transform 0.15s ease, top 0.12s ease, left 0.12s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+    #closeBtn:hover {
+      background: #bf2176;
+      color: #fff;
+    }
+
+    #toast {
+      position: fixed;
+      bottom: clamp(16px, 3vh, 28px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      padding: clamp(9px, 1.5vh, 12px) clamp(14px, 3vw, 22px);
+      border-radius: 8px;
+      border: 1px solid #ff1493;
+      background: rgba(15, 0, 10, 0.94);
+      color: #ffb6c1;
+      font-size: clamp(13px, 2.2vw, 16px);
+      box-shadow: 0 0 14px rgba(255, 20, 147, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      text-align: center;
+      max-width: 92vw;
+      width: max-content;
+    }
+    #toast.show {
+      opacity: 1;
+    }
+
+    #proposalOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 25;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(5, 0, 4, 0.88);
+      backdrop-filter: blur(4px);
+      padding: clamp(12px, 3vw, 20px);
+      overflow-y: auto;
+    }
+    #proposalOverlay.active {
+      display: flex;
+    }
+
+    .card {
+      max-width: 520px;
+      width: 100%;
+      max-height: 92dvh;
+      overflow-y: auto;
+      padding: clamp(20px, 4vw, 32px) clamp(16px, 4vw, 26px);
+      border-radius: 14px;
+      border: 2px solid #ff1493;
+      background: rgba(18, 0, 12, 0.96);
+      box-shadow: 0 0 30px rgba(255, 20, 147, 0.55);
+      text-align: center;
+      color: #ffe6f2;
+    }
+    .card h2 {
+      color: #ff4da6;
+      font-size: clamp(19px, 3.8vw, 24px);
+      margin-bottom: 12px;
+      letter-spacing: 0.5px;
+    }
+    .card p {
+      font-size: clamp(15px, 2.8vw, 18px);
+      line-height: 1.55;
+      margin-bottom: 20px;
+      color: #ffb6c1;
+    }
+
+    .form-group {
+      text-align: left;
+      margin-bottom: 12px;
+    }
+    .form-group label {
+      display: block;
+      font-size: clamp(12px, 2.2vw, 13px);
+      color: #ff99d6;
+      margin-bottom: 4px;
+    }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #ff1493;
+      background: rgba(8, 0, 6, 0.9);
+      color: #ffe6f2;
+      font-family: monospace;
+      font-size: clamp(14px, 2.5vw, 15px);
+      outline: none;
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      box-shadow: 0 0 10px rgba(255, 20, 147, 0.6);
+    }
+    .row {
+      display: flex;
+      gap: 12px;
+    }
+    .row .form-group {
+      flex: 1;
+    }
+
+    .receipt {
+      text-align: left;
+      background: rgba(8, 0, 6, 0.9);
+      border: 1px dashed #ff4da6;
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 18px;
+      font-size: clamp(13px, 2.4vw, 15px);
+      line-height: 1.65;
+      color: #ffe6f2;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .btn {
+      padding: 11px 20px;
+      border-radius: 8px;
+      border: 1.5px solid #ff1493;
+      font-family: monospace;
+      font-size: clamp(14px, 2.5vw, 16px);
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+    .btn-yes {
+      background: #ff1493;
+      color: #fff;
+      box-shadow: 0 0 14px rgba(255, 20, 147, 0.6);
+    }
+    .btn-yes:hover {
+      background: #ff4da6;
+      transform: scale(1.04);
+    }
+    .btn-back {
+      background: #1a0011;
+      color: #ffb6c1;
+    }
+    .btn-back:hover {
+      background: #330022;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 480px) {
+      .row {
+        flex-direction: column;
+        gap: 0;
+      }
+      .btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="entryGate">
+    <h1 id="gateTitle">INCOMING MESSAGE ♥</h1>
+    <p id="gateText">You have one unread packet waiting.</p>
+    <button id="enterBtn">Open Packet</button>
+  </div>
+
+  <canvas id="c"></canvas>
+
+  <button id="closeBtn" title="Close" aria-label="Close">×</button>
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <div id="proposalOverlay">
+    <div class="card" id="stepProposal">
+      <h2 id="cardTitle">CONNECTION ESTABLISHED ♥</h2>
+      <p id="cardText">
+        I tried writing a normal text to ask you out, then I thought this was cooler.<br />
+        Coffee this weekend?
+      </p>
+      <div class="actions">
+        <button class="btn btn-yes" id="yesBtn">Yes, let's go!</button>
+        <button class="btn btn-back" id="backBtn">Back to Heart</button>
+      </div>
+    </div>
+
+    <div class="card hidden" id="stepForm">
+      <h2>OFFICIAL DATE SLIP ♥</h2>
+      <p style="margin-bottom: 16px; font-size: 15px;">
+        Fill this out properly so I can pick you up on time.
+      </p>
+      <form id="dateForm">
+        <div class="form-group">
+          <label for="herName">Your Name</label>
+          <input type="text" id="herName" placeholder="Your name is melody, please let me know" required />
+        </div>
+        <div class="form-group">
+          <label for="phoneNo">Phone No. (for confirmation text)</label>
+          <input type="tel" id="phoneNo" placeholder="I want to hear your sweet voice" required />
+        </div>
+        <div class="form-group">
+          <label for="whereToMeet">Where should we meet?</label>
+          <input type="text" id="whereToMeet" placeholder="Cafe, garden walk, chai spot..." required />
+        </div>
+        <div class="row">
+          <div class="form-group">
+            <label for="meetDate">Date</label>
+            <input type="date" id="meetDate" required />
+          </div>
+          <div class="form-group">
+            <label for="meetTime">Time</label>
+            <input type="time" id="meetTime" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="vibe">Vibe / Plan</label>
+          <select id="vibe">
+            <option value="Coffee & long talk">Coffee & long talk</option>
+            <option value="Evening walk & snacks">Evening walk & snacks</option>
+            <option value="Lunch / Dinner">Lunch / Dinner</option>
+            <option value="Surprise me">Surprise me</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="note">Any note / favorite snack?</label>
+          <textarea id="note" rows="2" placeholder="Optional..."></textarea>
+        </div>
+        <div class="actions">
+          <button type="submit" class="btn btn-yes">Confirm Date ♥</button>
+          <button type="button" class="btn btn-back" id="cancelFormBtn">Wait</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card hidden" id="stepReceipt">
+      <h2>DATE LOGGED ♥</h2>
+      <p style="margin-bottom: 14px; font-size: 15px;">
+        Status: 200 OK — Safe exit is now unlocked.
+      </p>
+      <div class="receipt" id="receiptBox"></div>
+      <div class="actions">
+        <button class="btn btn-yes" id="sendBtn">Send via WhatsApp ♥</button>
+        <button class="btn btn-back" id="copyBtn">Copy Details</button>
+        <button class="btn btn-back" id="downloadBtn">Save .txt</button>
+        <button class="btn btn-back" id="doneBtn">Back to Heart</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const MY_WHATSAPP = ""; // Optional fallback digits with country code (e.g. "919876543210")
+    const MY_NAME = "lover";
+    const WEBHOOK_URL = ""; // Optional: Google Apps Script Web App URL or Formspree endpoint
+
+    const params = new URLSearchParams(window.location.search);
+    const senderName = (params.get("from") || MY_NAME).trim();
+    const senderWa = (params.get("wa") || MY_WHATSAPP).replace(/\D/g, "");
+
+    const canvas = document.getElementById("c");
+    const ctx = canvas.getContext("2d");
+    const entryGate = document.getElementById("entryGate");
+    const enterBtn = document.getElementById("enterBtn");
+    const gateTitle = document.getElementById("gateTitle");
+    const gateText = document.getElementById("gateText");
+
+    const closeBtn = document.getElementById("closeBtn");
+    const toast = document.getElementById("toast");
+    const proposalOverlay = document.getElementById("proposalOverlay");
+
+    const stepProposal = document.getElementById("stepProposal");
+    const stepForm = document.getElementById("stepForm");
+    const stepReceipt = document.getElementById("stepReceipt");
+
+    const cardTitle = document.getElementById("cardTitle");
+    const cardText = document.getElementById("cardText");
+    const yesBtn = document.getElementById("yesBtn");
+    const backBtn = document.getElementById("backBtn");
+    const dateForm = document.getElementById("dateForm");
+    const cancelFormBtn = document.getElementById("cancelFormBtn");
+    const receiptBox = document.getElementById("receiptBox");
+    const sendBtn = document.getElementById("sendBtn");
+    const copyBtn = document.getElementById("copyBtn");
+    const downloadBtn = document.getElementById("downloadBtn");
+    const doneBtn = document.getElementById("doneBtn");
+
+    if (senderName) {
+      gateTitle.textContent = `INCOMING MESSAGE FROM ${senderName.toUpperCase()} ♥`;
+      gateText.textContent = `${senderName} sent you one unread packet.`;
+    }
+
+    const rainSpeedMs = 100;
+    const binaryChars = "01";
+    const loveWord = "I love you|";
+
+    let vw = window.innerWidth;
+    let vh = window.innerHeight;
+    let fontSize = 28;
+    let cols = 0;
+    let drops = [];
+    let colPhase = [];
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      vw = window.innerWidth;
+      vh = window.innerHeight;
+
+      canvas.width = Math.floor(vw * dpr);
+      canvas.height = Math.floor(vh * dpr);
+      canvas.style.width = `${vw}px`;
+      canvas.style.height = `${vh}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      fontSize = Math.max(14, Math.min(28, Math.round(Math.min(vw, vh) / 28)));
+      cols = Math.max(1, Math.floor(vw / fontSize));
+      const rows = Math.max(1, Math.floor(vh / fontSize));
+      drops = Array.from({ length: cols }, () => Math.floor(Math.random() * rows));
+      colPhase = Array.from({ length: cols }, () =>
+        Math.floor(Math.random() * loveWord.length)
+      );
+
+      if (closeBtn.style.left) {
+        const rect = closeBtn.getBoundingClientRect();
+        const maxLeft = Math.max(12, vw - rect.width - 12);
+        const maxTop = Math.max(12, vh - rect.height - 12);
+        const curLeft = parseFloat(closeBtn.style.left);
+        const curTop = parseFloat(closeBtn.style.top);
+        closeBtn.style.left = `${Math.min(Math.max(12, curLeft), maxLeft)}px`;
+        closeBtn.style.top = `${Math.min(Math.max(12, curTop), maxTop)}px`;
+      }
+    }
+
+    function isInsideHeart(x, y) {
+      const scale = Math.min(vw, vh) * 0.34;
+      const nx = (x - vw / 2) / scale;
+      const ny = -(y - vh / 2 + scale * 0.08) / scale;
+      const a = nx * nx + ny * ny - 1;
+      return a * a * a - nx * nx * ny * ny * ny <= 0;
+    }
+
+    function draw() {
+      ctx.fillStyle = "rgba(5, 0, 4, 0.11)";
+      ctx.fillRect(0, 0, vw, vh);
+
+      ctx.font = `bold ${fontSize}px monospace`;
+      ctx.textBaseline = "top";
+
+      for (let i = 0; i < cols; i++) {
+        const x = i * fontSize;
+        const y = drops[i] * fontSize;
+
+        if (isInsideHeart(x + fontSize / 2, y + fontSize / 2)) {
+          const ch = loveWord[(drops[i] + colPhase[i]) % loveWord.length];
+          ctx.shadowColor = "#ff1493";
+          ctx.shadowBlur = Math.round(fontSize * 0.45);
+          ctx.fillStyle = Math.random() > 0.85 ? "#ff99d6" : "#ff1493";
+          ctx.fillText(ch, x, y);
+        } else {
+          const ch = binaryChars[Math.floor(Math.random() * binaryChars.length)];
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = Math.random() > 0.9 ? "#ffe6f2" : "rgba(255, 182, 193, 0.72)";
+          ctx.fillText(ch, x, y);
+        }
+
+        if (y > vh && Math.random() > 0.975) {
+          drops[i] = 0;
+          colPhase[i] = Math.floor(Math.random() * loveWord.length);
+        }
+        drops[i]++;
+      }
+      ctx.shadowBlur = 0;
+    }
+
+    resize();
+    window.addEventListener("resize", resize);
+    window.addEventListener("orientationchange", resize);
+    setInterval(draw, rainSpeedMs);
+
+    let started = false;
+    function startExperience() {
+      started = true;
+      document.documentElement.requestFullscreen?.().catch(() => {});
+      entryGate.classList.add("hidden");
+      resize();
+    }
+    entryGate.addEventListener("click", startExperience);
+    enterBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      startExperience();
+    });
+
+    let allowExit = false;
+    let dodgeCount = 0;
+    let quoteIndex = 0;
+    let toastTimer = null;
+    let receiptText = "";
+
+    const messages = [
+      "404: Exit button not found.",
+      "Task failed successfully. Just click Yes already.",
+      "Permission denied: Only a date unlocks the X button."
+    ];
+
+    const proposalQuotes = [
+      {
+        title: "CONNECTION ESTABLISHED ♥",
+        text: "I tried writing a normal text to ask you out, then I thought this was cooler.<br />Coffee this weekend?"
+      },
+      {
+        title: "ONE QUICK QUESTION",
+        text: "Closing this won't work—because I'm really hoping you'll say yes to a date with me."
+      },
+      {
+        title: "NICE TRY :)",
+        text: "You fought hard to close this tab.<br />Reward yourself by letting me take you out?"
+      }
+    ];
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
+    }
+
+    function showStep(el) {
+      stepProposal.classList.add("hidden");
+      stepForm.classList.add("hidden");
+      stepReceipt.classList.add("hidden");
+      el.classList.remove("hidden");
+      proposalOverlay.classList.add("active");
+    }
+
+    function openProposal() {
+      const q = proposalQuotes[quoteIndex % proposalQuotes.length];
+      quoteIndex++;
+      cardTitle.textContent = q.title;
+      cardText.innerHTML = q.text;
+      showStep(stepProposal);
+    }
+
+    function dodgeButton() {
+      const rect = closeBtn.getBoundingClientRect();
+      const pad = 16;
+      const maxLeft = Math.max(pad, vw - rect.width - pad);
+      const maxTop = Math.max(pad, vh - rect.height - pad);
+      const newLeft = Math.random() * (maxLeft - pad) + pad;
+      const newTop = Math.random() * (maxTop - pad) + pad;
+      closeBtn.style.right = "auto";
+      closeBtn.style.left = `${newLeft}px`;
+      closeBtn.style.top = `${newTop}px`;
+    }
+
+    function triggerDodge() {
+      if (dodgeCount < 3) {
+        showToast(messages[dodgeCount % messages.length]);
+        dodgeCount++;
+        dodgeButton();
+      }
+    }
+
+    document.addEventListener("fullscreenchange", () => {
+      if (started && !allowExit && !document.fullscreenElement) {
+        showToast("Fullscreen exited — nice try!");
+        openProposal();
+      }
+    });
+
+    closeBtn.addEventListener("mouseenter", triggerDodge);
+    closeBtn.addEventListener("touchstart", (e) => {
+      if (dodgeCount < 3) {
+        e.preventDefault();
+        triggerDodge();
+      }
+    }, { passive: false });
+
+    closeBtn.addEventListener("click", openProposal);
+    yesBtn.addEventListener("click", () => showStep(stepForm));
+    backBtn.addEventListener("click", () => {
+      proposalOverlay.classList.remove("active");
+      dodgeCount = 0;
+    });
+    cancelFormBtn.addEventListener("click", () => showStep(stepProposal));
+
+    dateForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      allowExit = true;
+
+      if (document.fullscreenElement) {
+        document.exitFullscreen?.().catch(() => {});
+      }
+
+      const payload = {
+        from: senderName || "",
+        name: document.getElementById("herName").value.trim(),
+        phone: document.getElementById("phoneNo").value.trim(),
+        place: document.getElementById("whereToMeet").value.trim(),
+        date: document.getElementById("meetDate").value,
+        time: document.getElementById("meetTime").value,
+        vibe: document.getElementById("vibe").value,
+        note: document.getElementById("note").value.trim(),
+        submittedAt: new Date().toISOString()
+      };
+
+      receiptText =
+        `--- OFFICIAL DATE SLIP ---\n` +
+        (payload.from ? `From:  ${payload.from}\n` : "") +
+        `Name:  ${payload.name}\n` +
+        `Phone: ${payload.phone}\n` +
+        `Place: ${payload.place}\n` +
+        `When:  ${payload.date} at ${payload.time}\n` +
+        `Vibe:  ${payload.vibe}\n` +
+        (payload.note ? `Note:  ${payload.note}\n` : "") +
+        `--------------------------\n` +
+        `Status: Confirmed ♥`;
+
+      receiptBox.textContent = receiptText;
+      showStep(stepReceipt);
+
+      if (WEBHOOK_URL) {
+        try {
+          await fetch(WEBHOOK_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+          });
+          showToast("Date logged & sent ♥");
+          return;
+        } catch (_) {
+          showToast("Logged locally — tap Send via WhatsApp ♥");
+          return;
+        }
+      }
+
+      showToast("Date logged. No refunds, no cancellations ♥");
+    });
+
+    sendBtn.addEventListener("click", () => {
+      if (!senderWa) {
+        showToast("No WhatsApp number set — use Copy Details!");
+        return;
+      }
+      const url = `https://wa.me/${senderWa}?text=${encodeURIComponent(receiptText)}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+    });
+
+    copyBtn.addEventListener("click", () => {
+      navigator.clipboard.writeText(receiptText).then(() => {
+        showToast("Copied! Send it to me ♥");
+      }).catch(() => {
+        showToast("Select and copy the slip text!");
+      });
+    });
+
+    downloadBtn.addEventListener("click", () => {
+      const blob = new Blob([receiptText], { type: "text/plain" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "date_slip.txt";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    doneBtn.addEventListener("click", () => {
+      proposalOverlay.classList.remove("active");
+    });
+
+    window.addEventListener("beforeunload", (e) => {
+      if (!allowExit) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        openProposal();
+      } else if (e.shiftKey && e.key.toLowerCase() === "x") {
+        allowExit = true;
+        if (document.fullscreenElement) {
+          document.exitFullscreen?.().catch(() => {});
+        }
+        showToast("Safe exit unlocked!");
+      }
+    });
+  </script>
+</body>
+</html>
